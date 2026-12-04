@@ -4,6 +4,7 @@
  * figures from the home page. "Our Vision" follows in Approach.
  */
 import Image from "next/image";
+import { Fragment } from "react";
 import { about, partnerStats } from "@/lib/content";
 import { Count, Reveal } from "./motion";
 
@@ -32,18 +33,22 @@ export default function About() {
         />
       </Reveal>
 
-      <Reveal y={8} className="mt-7 grid gap-8 md:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_auto]">
-        {about.intro.map((p, i) => (
-          <p key={i} className="text-[1rem] leading-6 text-slate">
-            {p.before && (
-              <>
-                {p.before}
-                <span className="font-semibold text-ink">{about.brand}</span>
-              </>
-            )}
-            {p.after}
-          </p>
-        ))}
+      <Reveal y={8} className="mt-7 grid gap-8 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
+        {/* both paragraphs flow through two balanced columns, so the two sides end level, as in the theme */}
+        <p className="text-[1rem] leading-6 text-slate md:col-span-2 md:columns-2 md:gap-8">
+          {about.intro.map((p, i) => (
+            <Fragment key={i}>
+              {i > 0 && " "}
+              {p.before && (
+                <>
+                  {p.before}
+                  <span className="font-semibold text-ink">{about.brand}</span>
+                </>
+              )}
+              {p.after}
+            </Fragment>
+          ))}
+        </p>
         {figures.map((f) => (
           <div key={f.title}>
             <p className="text-[3.5rem] font-bold leading-[1.1] tracking-[-0.02em] md:text-[4.625rem]">

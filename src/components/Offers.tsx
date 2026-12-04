@@ -8,24 +8,24 @@
 import Image from "next/image";
 import { useState } from "react";
 import { offers } from "@/lib/content";
-import { scrolledJustNow } from "@/lib/scroll-guard";
 import Heading from "./Heading";
 import Icon from "./Icon";
 import { Reveal } from "./motion";
 
 export default function Offers() {
-  const [open, setOpen] = useState<number | null>(null);
+  /* every list is open when the page loads; the button closes and reopens it */
+  const [closed, setClosed] = useState<number[]>([]);
 
   return (
     <section id="services" className="wrap py-16 md:py-24">
       <Heading title="Our Offers" note="Exclusive financial offers tailored to your unique needs" />
 
-      <div className="mt-10 grid items-start gap-5 md:mt-12 md:grid-cols-2">
+      <div className="mt-10 grid gap-5 md:mt-12 md:grid-cols-2">
         {offers.map((offer, i) => {
-          const on = open === i;
+          const on = !closed.includes(i);
           return (
-            <Reveal key={offer.title} delay={i * 0.1} y={24}>
-              <article className="card group flex flex-col rounded-[2rem] p-3 md:p-4">
+            <Reveal key={offer.title} delay={i * 0.1} y={24} className="h-full">
+              <article className="card group flex h-full flex-col rounded-[2rem] p-3 md:p-4">
                 <div className="relative aspect-[3/2] overflow-hidden rounded-3xl bg-[#f5f8ff] shadow-[0_10px_24px_-16px_rgba(35,101,255,0.35)]">
                   <Image
                     src={offer.icon === "shield" ? "/theme-test/mile-coins.jpg" : "/theme-test/mile-bars.jpg"}
@@ -47,9 +47,7 @@ export default function Offers() {
                     type="button"
                     aria-expanded={on}
                     aria-controls={`offers-${i}`}
-                    onClick={() => {
-                      if (!scrolledJustNow()) setOpen(on ? null : i);
-                    }}
+                    onClick={() => setClosed((c) => (on ? [...c, i] : c.filter((k) => k !== i)))}
                     className="flex w-full items-center justify-between gap-4 py-4 text-left md:py-5"
                   >
                     <span className="text-[1.0625rem] font-semibold">Available Offers</span>

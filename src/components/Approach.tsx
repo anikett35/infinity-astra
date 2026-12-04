@@ -5,13 +5,13 @@
  * a light panel with 100px padding; on the left the heading, text and button (sticky); on the right
  * an accordion. The open step is a white card: title, text, "Learn more", a large faint number at the
  * bottom and a glass picture that runs off the card's right and bottom edges. Closed steps are pill
- * shaped light cards with a white chevron circle.
+ * shaped light cards with a white chevron circle. The steps open one by one as the page scrolls.
  * Steps from https://www.infinityarthvishva.com/page/about. The left text and "Get started" are the theme's wording.
  */
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useMotionValueEvent, useScroll } from "motion/react";
 import { about } from "@/lib/content";
-import { scrolledJustNow } from "@/lib/scroll-guard";
 import Icon from "./Icon";
 import { Reveal } from "./motion";
 
@@ -20,6 +20,17 @@ const shadow = "shadow-[0_1px_1px_rgba(5,17,45,0.06),0_4px_12px_rgba(154,196,255
 
 export default function Approach() {
   const [open, setOpen] = useState(0);
+  const list = useRef<HTMLUListElement>(null);
+  const reached = useRef(0);
+  const { scrollYProgress } = useScroll({ target: list, offset: ["start 0.6", "end 0.35"] });
+
+  /* open the next step only when the scroll crosses into it, so a click stays until then */
+  useMotionValueEvent(scrollYProgress, "change", (p) => {
+    const step = Math.max(0, Math.min(about.steps.length - 1, Math.floor(p * about.steps.length)));
+    if (step === reached.current) return;
+    reached.current = step;
+    setOpen(step);
+  });
 
   return (
     <section className="px-3 md:px-7">
@@ -37,7 +48,7 @@ export default function Approach() {
           </Reveal>
 
           <Reveal y={10}>
-            <ul className="space-y-4">
+            <ul ref={list} className="space-y-4">
               {about.steps.map((step, i) => {
                 const on = open === i;
                 return (
@@ -62,9 +73,7 @@ export default function Approach() {
                         type="button"
                         aria-expanded={on}
                         aria-controls={`step-${i}`}
-                        onClick={() => {
-                          if (!scrolledJustNow()) setOpen(i);
-                        }}
+                        onClick={() => setOpen(i)}
                         className={`relative z-10 flex w-full items-start justify-between gap-4 pl-6 pr-4 pt-6 text-left transition-[padding] duration-500 md:pl-8 ${on ? "pb-2.5" : "pb-6"}`}
                       >
                         <span className="text-[1.375rem] font-semibold leading-[1.25] tracking-[-0.02em]">{step.title}</span>
