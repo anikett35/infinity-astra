@@ -6,6 +6,7 @@
 import Image from "next/image";
 import { Fragment } from "react";
 import { about, partnerStats } from "@/lib/content";
+import LevelColumns from "./LevelColumns";
 import { Count, Reveal } from "./motion";
 
 const figures = partnerStats.slice(0, 2);
@@ -35,7 +36,7 @@ export default function About() {
 
       <Reveal y={8} className="mt-7 grid gap-8 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
         {/* both paragraphs flow through two balanced columns, so the two sides end level, as in the theme */}
-        <p className="text-[1rem] leading-6 text-slate md:col-span-2 md:columns-2 md:gap-8">
+        <LevelColumns className="text-[1rem] leading-6 text-slate md:col-span-2 md:columns-2 md:gap-8">
           {about.intro.map((p, i) => (
             <Fragment key={i}>
               {i > 0 && " "}
@@ -48,10 +49,10 @@ export default function About() {
               {p.after}
             </Fragment>
           ))}
-        </p>
+        </LevelColumns>
         {figures.map((f) => (
           <div key={f.title}>
-            <p className="text-[3.5rem] font-bold leading-[1.1] tracking-[-0.02em] md:text-[4.625rem]">
+            <p className="text-[2.75rem] font-bold leading-[1.1] tracking-[-0.02em] md:text-[3.5rem]">
               <Count to={f.value} />
             </p>
             <p className="text-[1rem] leading-6 text-slate">{f.caption}</p>

@@ -131,9 +131,9 @@ export default function Contact() {
               <h2 className="text-[clamp(2.2rem,4.6vw,3.5rem)] font-semibold leading-[1.1] tracking-[-0.02em]">Send Us A Message</h2>
               <p className="mt-4 max-w-[26rem] text-[1rem] leading-6 text-[#cbd2ea]">We are here to help, contact us for a free consultation.</p>
             </div>
-            <div className="rounded-3xl bg-white p-6 text-ink shadow-[0_14px_30px_-18px_rgba(5,17,45,0.35)] md:p-[1.875rem]">
+            <div className="rounded-3xl bg-white p-6 text-ink shadow-[0_14px_30px_-18px_rgba(5,17,45,0.35)] md:p-6">
               <h3 className="text-[1.375rem] font-semibold tracking-[-0.02em]">Become Our Partner</h3>
-              <p className="mt-2 max-w-[22rem] text-[1rem] leading-6 text-slate">
+              <p className="mt-2 text-balance text-[0.9375rem] leading-6 text-slate">
                 Join our growing network and unlock success with powerful tools, expert support, and a nationwide platform.
               </p>
               <a

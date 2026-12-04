@@ -134,9 +134,9 @@ html.lenis body {
     background: radial-gradient(90% 120% at 70% 30%, #ffffff 0%, #eef2ff 45%, #dde6ff 100%);
   }
   /* Blue gradient figures. */
-  /* InvestFlow figures: blue and pale stripes at 42deg, the gradient three times the text size */
+  /* InvestFlow figures: blue and lighter blue stripes at 42deg (softer than the theme, on request), the gradient three times the text size */
   .figure {
-    background: linear-gradient(42deg, #2365ff 0%, #f1f4ff 25%, #2365ff 50%, #f1f4ff 75%, #2365ff 100%) 0 0 / 300% 300%;
+    background: linear-gradient(42deg, #2365ff 0%, #8fb0ff 25%, #2365ff 50%, #8fb0ff 75%, #2365ff 100%) 0 0 / 300% 300%;
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;

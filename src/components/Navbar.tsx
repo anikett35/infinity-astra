@@ -1,122 +1,117 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { Fragment, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { calculators, menu, productMenu, SITE } from "@/lib/content";
 import Icon from "./Icon";
 
 const item =
   "flex items-center gap-1.5 whitespace-nowrap rounded-full py-2 text-[1rem] font-medium tracking-[-0.02em] transition-opacity hover:opacity-70";
 
-/* Like the reference, the bar shows four links. Every other entry of the current website sits behind the menu button. */
+/* Like the reference, the bar shows a few links. Every other entry of the current website sits under "Pages". */
 const shown = ["Home", "About Us", "Product", "Contact Us"];
 
 function Badge({ text }: { text: string }) {
   return <span className="rounded-full bg-[#e5484d] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">{text}</span>;
 }
 
-/* Product menu: the five groups on the left, the links of the chosen group on the right. */
-function ProductMenu() {
+/* InvestFlow "Pages" dropdown: a wide white panel under the bar, bold column headings and plain text links
+   in columns, no icons. It is placed against the bar (the nav is `relative`), so both menus open in one spot. */
+type Entry = { label: string; href: string; badge?: string };
+type Group = { title: string; columns: Entry[][]; end?: boolean };
+
+const split = (links: Entry[], size: number) =>
+  Array.from({ length: Math.ceil(links.length / size) }, (_, i) => links.slice(i * size, (i + 1) * size));
+
+function Panel({ id, open, groups }: { id: string; open: boolean; groups: Group[] }) {
+  return (
+    <div
+      id={id}
+      className={`absolute right-5 top-full w-max max-w-[calc(100%-2.5rem)] pt-1 transition-[opacity,visibility,translate] duration-200 md:right-6 ${
+        open ? "visible translate-y-0 opacity-100" : "invisible translate-y-1 opacity-0"
+      }`}
+    >
+      <div className="card flex gap-x-12 rounded-3xl px-10 pb-9 pt-10 text-ink">
+        {groups.map((g) => (
+          <div key={g.title} className={g.end ? "ml-6" : ""}>
+            <p className="whitespace-nowrap text-[1rem] font-semibold leading-5">{g.title}</p>
+            <div className="mt-6 flex items-start gap-x-8">
+              {g.columns.map((column) => (
+                <ul key={column[0].label} className="space-y-4">
+                  {column.map((l) => (
+                    <li key={l.label}>
+                      <a href={l.href} className="flex items-center gap-2 whitespace-nowrap text-[1rem] leading-6 text-slate transition-colors hover:text-blue">
+                        {l.label}
+                        {l.badge && <Badge text={l.badge} />}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* opens on hover or click; closes when the pointer or the focus leaves, or on Escape */
+function useMenu() {
   const [open, setOpen] = useState(false);
-  const [group, setGroup] = useState(0);
+  return {
+    open,
+    show: () => setOpen(true),
+    events: {
+      onMouseEnter: () => setOpen(true),
+      onMouseLeave: () => setOpen(false),
+      onKeyDown: (e: KeyboardEvent) => e.key === "Escape" && setOpen(false),
+      onBlur: (e: FocusEvent) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false),
+    },
+  };
+}
+
+const products = (title: string) => productMenu.find((g) => g.title === title)!.links;
+
+const productGroups: Group[] = [
+  { title: "Loans", columns: split(products("Loans"), 5) },
+  { title: "Investments", columns: [products("Investments")] },
+  { title: "More", columns: [["Mutual Fund", "Real Estate", "Unlisted"].flatMap(products)], end: true },
+];
+
+function ProductMenu() {
+  const { open, show, events } = useMenu();
 
   return (
-    <li
-      className="relative"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
-    >
-      <button type="button" className={item} aria-expanded={open} aria-controls="menu-product" onClick={() => setOpen(true)}>
+    <li className="flex items-center self-stretch" {...events}>
+      <button type="button" className={`${item} ${open ? "text-blue" : ""}`} aria-expanded={open} aria-controls="menu-product" onClick={show}>
         Product
         <Icon name="down" className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      <div
-        id="menu-product"
-        className={`absolute -left-6 top-full pt-3 transition-[opacity,visibility,translate] duration-200 ${
-          open ? "visible translate-y-0 opacity-100" : "invisible translate-y-1 opacity-0"
-        }`}
-      >
-        <div className="card flex w-[480px] gap-2 rounded-3xl p-3 text-ink">
-          <ul className="w-[180px] shrink-0">
-            {productMenu.map((g, i) => (
-              <li key={g.title}>
-                <button
-                  type="button"
-                  aria-expanded={group === i}
-                  onMouseEnter={() => setGroup(i)}
-                  onFocus={() => setGroup(i)}
-                  onClick={() => setGroup(i)}
-                  className={`flex w-full items-center justify-between rounded-full px-4 py-2.5 text-[14px] font-medium ${
-                    group === i ? "bg-mist text-blue" : ""
-                  }`}
-                >
-                  {g.title}
-                  <Icon name="chevron" className="size-3.5" />
-                </button>
-              </li>
-            ))}
-          </ul>
-          <ul className="grid flex-1 content-start">
-            {productMenu[group].links.map((l) => (
-              <li key={l.label}>
-                <a href={l.href} className="block rounded-full px-4 py-2 text-[14px] text-slate hover:bg-mist hover:text-blue">
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      <Panel id="menu-product" open={open} groups={productGroups} />
     </li>
   );
 }
 
-function MoreMenu() {
-  const [open, setOpen] = useState(false);
-  const rest = [...menu.filter((m) => !shown.includes(m.label)), { label: "Login", href: SITE }, { label: "Signup", href: SITE }];
+const pages: Entry[] = menu.filter((m) => m.label !== "Product" && m.label !== "Calculator");
+
+const moreGroups: Group[] = [
+  { title: "Main pages", columns: split(pages, 4) },
+  { title: "Calculators", columns: split(calculators, 5) },
+  { title: "Account", columns: [[{ label: "Login", href: SITE }, { label: "Signup", href: SITE }]], end: true },
+];
+
+function PagesMenu() {
+  const { open, show, events } = useMenu();
 
   return (
-    <div
-      className="relative hidden min-[1024px]:block"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
-    >
-      <button
-        type="button"
-        aria-label="Menu"
-        aria-expanded={open}
-        aria-controls="menu-more"
-        onClick={() => setOpen(true)}
-        className="grid size-[3.125rem] place-items-center rounded-full border border-white/30 transition-colors hover:bg-white/10"
-      >
-        <span className="h-[1.5px] w-5 -translate-y-[3px] bg-current" />
-        <span className="absolute h-[1.5px] w-5 translate-y-[3px] bg-current" />
+    <li className="flex items-center self-stretch" {...events}>
+      <button type="button" className={`${item} ${open ? "text-blue" : ""}`} aria-expanded={open} aria-controls="menu-pages" onClick={show}>
+        Pages
+        <Icon name="down" className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      <div
-        id="menu-more"
-        className={`absolute right-0 top-full pt-3 transition-[opacity,visibility,translate] duration-200 ${
-          open ? "visible translate-y-0 opacity-100" : "invisible translate-y-1 opacity-0"
-        }`}
-      >
-        <ul className="card w-[13rem] rounded-3xl p-2 text-ink">
-          {rest.map((m) => (
-            <li key={m.label}>
-              <a
-                href={m.href}
-                className="flex items-center gap-2 rounded-full px-4 py-2 text-[0.875rem] font-medium hover:bg-mist hover:text-blue"
-              >
-                {m.label}
-                {"badge" in m && m.badge && <Badge text={m.badge} />}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+      <Panel id="menu-pages" open={open} groups={moreGroups} />
+    </li>
   );
 }
 
@@ -132,7 +127,7 @@ export default function Navbar() {
     <header
       className={`absolute inset-x-0 top-0 z-50 ${open ? "bg-white text-ink shadow-xl" : "pt-3 text-white md:pt-8"}`}
     >
-      <nav className="wrap flex h-[4.5rem] items-center justify-between gap-3">
+      <nav className="wrap relative flex h-[4.5rem] items-center justify-between gap-3 min-[1024px]:max-xl:px-14">
         <a href="#home" className="mr-auto shrink-0" aria-label="Infinity Arthvishva home">
           <Image
             src={open ? "/img/logo.png" : "/img/logo-white.png"}
@@ -144,10 +139,13 @@ export default function Navbar() {
           />
         </a>
 
-        <ul className="ml-auto mr-5 hidden items-center gap-5 min-[1024px]:flex">
+        <ul className="ml-auto mr-5 hidden items-center gap-5 self-stretch min-[1024px]:flex">
           {menu.filter((m) => shown.includes(m.label)).map((m) =>
             m.label === "Product" ? (
-              <ProductMenu key={m.label} />
+              <Fragment key={m.label}>
+                <ProductMenu />
+                <PagesMenu />
+              </Fragment>
             ) : (
               <li key={m.label}>
                 <a href={m.href} className={item}>
@@ -162,7 +160,6 @@ export default function Navbar() {
         <a href={SITE} className="btn btn-blue hidden shrink-0 whitespace-nowrap min-[1024px]:inline-flex">
           Become A Partner
         </a>
-        <MoreMenu />
 
         <button
           type="button"

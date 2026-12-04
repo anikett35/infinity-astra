@@ -153,8 +153,14 @@ export function Count({ to }: { to: number }) {
   }, [seen, reduce, to]);
 
   return (
-    <span ref={ref} aria-label={`${to}+`} className="figure">
-      {reduce ? to : value}+
+    /* the hidden final number holds the width, so nothing beside the figure moves while it counts */
+    <span ref={ref} aria-label={`${to}+`} className="inline-grid tabular-nums">
+      <span aria-hidden className="invisible col-start-1 row-start-1">
+        {to}+
+      </span>
+      <span aria-hidden className="figure col-start-1 row-start-1">
+        {reduce ? to : value}+
+      </span>
     </span>
   );
 }
