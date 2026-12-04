@@ -1,26 +1,162 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Colours and sizes measured from investflow.framer.website. */
+@theme {
+  --color-ink: #001035;
+  --color-slate: #515b79;
+  --color-muted: #7b84a3;
+  --color-blue: #2365ff;
+  --color-blue-deep: #144fd6;
+  --color-mist: #f1f4ff;
+  --color-line: #dfe4f5;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* The reference is copied as it looks at 125% zoom: sizes grow from 100% to 125% on wide screens. */
+html {
+  font-size: clamp(100%, calc(100vw / 76.8), 125%);
+  scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  /* the theme sets every size in Inter Display, weight 500, tracked -2% */
+  font-variation-settings: "opsz" 32;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-blue);
+  color: #fff;
+}
+
+/* form fields show focus with their own blue border instead of an outline box */
+:focus-visible:not(input, textarea, select) {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[65.75rem] px-5 md:px-6;
+  }
+  .h2 {
+    @apply text-balance text-[clamp(1.85rem,3.4vw,2.375rem)] font-semibold leading-[1.15] tracking-[-0.02em];
+  }
+  .btn {
+    @apply inline-flex h-[3.125rem] items-center justify-center rounded-full px-6 text-[1rem] font-semibold leading-[1.125rem] transition-colors;
+  }
+  /* InvestFlow primary button: on hover a white circle with an arrow grows in at the right */
+  .btn-blue {
+    @apply bg-blue text-white;
+    transition: padding 0.3s ease, background-color 0.3s ease;
+  }
+  .btn-blue::after {
+    content: "";
+    width: 0;
+    height: 2.125rem;
+    margin-left: 0;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    opacity: 0;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232365ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 1.125rem no-repeat;
+    transition: width 0.3s ease, margin 0.3s ease, opacity 0.3s ease;
+  }
+  .btn-blue:hover {
+    padding-right: 0.5rem;
+  }
+  .btn-blue:hover::after {
+    width: 2.125rem;
+    margin-left: 0.75rem;
+    opacity: 1;
+  }
+  .card {
+    @apply border border-line bg-white shadow-[0_1px_1px_rgba(5,17,45,0.06),0_14px_30px_-18px_rgba(35,101,255,0.18)];
+  }
+
+  /* Navy with a curved band of blue light. */
+  .hero-sweep {
+    background: #00102f url("/theme-test/hero-bg.jpg") center / cover no-repeat;
+  }
+  .hero-sweep-old {
+    background: radial-gradient(130% 120% at 15% 8%, #00102f 0 48%, #001a52 56%, #1450d8 65%, #4a97ff 72%, #a9e2ff 78%, #e6eeff 87%, #f1f4ff 100%);
+  }
+  .contact-sweep {
+    background: linear-gradient(to bottom, #00102f 0, #00102f 32%, #002b8f 45%, #2f74ff 58%, #a9d4ff 70%, #f1f4ff 84%);
+  }
+  .glow-sweep {
+    background: #00102f url("/theme-test/closing-bg.jpg") center / cover no-repeat;
+  }
+  .glow-sweep-old {
+    background: radial-gradient(90% 70% at 50% 118%, #f1f4ff 0, #c7e4ff 22%, #4a97ff 40%, #1450d8 52%, #001a52 68%, #00102f 82%);
+  }
+  .cta-sweep {
+    background: #00102f url("/theme-test/cta-bg.jpg") left center / cover no-repeat;
+  }
+  .cta-sweep-old {
+    background: radial-gradient(160% 105% at 85% 0%, #00102f 0 55%, #001a52 62%, #1450d8 70%, #4a97ff 77%, #a9e2ff 83%, #eef3ff 92%);
+  }
+  @media (min-width: 48rem) {
+    .cta-sweep-old {
+      background: radial-gradient(130% 210% at 100% 0%, #00102f 0 46%, #001a52 53%, #1450d8 60%, #4a97ff 67%, #a9e2ff 74%, #eef3ff 84%);
+    }
+  }
+  /* Faint square grid over the light, as in the reference. */
+  .grid-lines {
+    display: none;
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.09) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.09) 1px, transparent 1px);
+    background-size: 5.4rem 5.4rem;
+    pointer-events: none;
+  }
+  /* Pale blue backdrop behind the 3D pictures. */
+  .art-panel {
+    background: radial-gradient(90% 120% at 70% 30%, #ffffff 0%, #eef2ff 45%, #dde6ff 100%);
+  }
+  /* Blue gradient figures. */
+  /* InvestFlow figures: blue and pale stripes at 42deg, the gradient three times the text size */
+  .figure {
+    background: linear-gradient(42deg, #2365ff 0%, #f1f4ff 25%, #2365ff 50%, #f1f4ff 75%, #2365ff 100%) 0 0 / 300% 300%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+}
+
+/* InvestFlow logo strip: two copies of the list slide left forever (about 25px a second), faded at both ends */
+.marquee {
+  animation: marquee 140s linear infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
 }

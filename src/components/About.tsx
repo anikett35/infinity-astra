@@ -1,0 +1,58 @@
+/*
+ * InvestFlow "About our invest firm" block: title and button on one row over a rule, a wide picture,
+ * then two short paragraphs beside two large figures. Text from https://www.infinityarthvishva.com/page/about,
+ * figures from the home page. "Our Vision" follows in Approach.
+ */
+import Image from "next/image";
+import { about, partnerStats } from "@/lib/content";
+import { Count, Reveal } from "./motion";
+
+const figures = partnerStats.slice(0, 2);
+
+export default function About() {
+  return (
+    <section id="about" className="wrap scroll-mt-24 py-16 md:py-24">
+      <Reveal y={16}>
+        <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
+          <h2 className="h2">{about.title}</h2>
+          <a href="#contact" className="btn btn-blue">
+            Contact Us
+          </a>
+        </div>
+      </Reveal>
+
+      <Reveal y={8} className="mt-10">
+        <Image
+          src="/theme-test/about-banner.jpg"
+          alt=""
+          width={1600}
+          height={426}
+          sizes="(min-width: 1160px) 1160px, 100vw"
+          className="aspect-[1002/308] w-full rounded-[2rem] object-cover"
+        />
+      </Reveal>
+
+      <Reveal y={8} className="mt-7 grid gap-8 md:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_auto]">
+        {about.intro.map((p, i) => (
+          <p key={i} className="text-[1rem] leading-6 text-slate">
+            {p.before && (
+              <>
+                {p.before}
+                <span className="font-semibold text-ink">{about.brand}</span>
+              </>
+            )}
+            {p.after}
+          </p>
+        ))}
+        {figures.map((f) => (
+          <div key={f.title}>
+            <p className="text-[3.5rem] font-bold leading-[1.1] tracking-[-0.02em] md:text-[4.625rem]">
+              <Count to={f.value} />
+            </p>
+            <p className="text-[1rem] leading-6 text-slate">{f.caption}</p>
+          </div>
+        ))}
+      </Reveal>
+    </section>
+  );
+}
