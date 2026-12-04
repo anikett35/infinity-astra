@@ -34,11 +34,11 @@ export default function News() {
       </Reveal>
 
       <div className="mt-[1.875rem] grid gap-5 lg:grid-cols-[495fr_487fr]">
-        {/* tall card */}
-        <Reveal y={48}>
+        {/* tall card; the two columns stretch to one height, so their bottoms line up */}
+        <Reveal y={48} className="h-full">
           <a
             href={news.link}
-            className={`group relative flex h-[36.625rem] flex-col overflow-hidden rounded-[2rem] bg-[url('/theme-test/news-card-bg.jpg')] bg-cover bg-center ${shadow}`}
+            className={`group relative flex h-[36.625rem] flex-col lg:h-full lg:min-h-[36.625rem] overflow-hidden rounded-[2rem] bg-[url('/theme-test/news-card-bg.jpg')] bg-cover bg-center ${shadow}`}
           >
             <div className="relative h-[23.5625rem] overflow-hidden">
               <Image
@@ -82,8 +82,8 @@ export default function News() {
           ))}
 
           {/* the theme's dark card, linking to every event */}
-          <Reveal y={48} delay={0.24}>
-            <div className="rounded-3xl bg-[#001035] bg-[url('/theme-test/newsletter-bg.jpg')] bg-cover bg-center px-6 py-10 text-white">
+          <Reveal y={48} delay={0.24} className="flex flex-1 flex-col">
+            <div className="flex flex-1 flex-col justify-center rounded-3xl bg-[#001035] bg-[url('/theme-test/newsletter-bg.jpg')] bg-cover bg-center px-6 py-10 text-white">
               <h3 className="max-w-[12.5rem] text-[1.375rem] font-semibold leading-[1.25] tracking-[-0.02em]">{news.category}</h3>
               <div className="mt-[1.875rem] flex h-[4.125rem] items-center justify-between gap-4 rounded-full bg-white pl-6 pr-2">
                 <span className="truncate text-[1rem] font-medium text-[#00143f]">{news.label}</span>
