@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* desktop windows tall enough to hold a pinned section */
+@custom-variant pin (@media (min-width: 64rem) and (min-height: 35rem));
+
 /* Colours and sizes measured from investflow.framer.website. */
 @theme {
   --color-ink: #001035;

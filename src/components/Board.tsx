@@ -38,10 +38,10 @@ export default function Board() {
           </Reveal>
 
           <Reveal y={10} className="mt-8 grid gap-4 lg:grid-cols-[445fr_535fr] lg:gap-[1.375rem]">
-            {/* tall card: photo, description and name, centred so the height is shared evenly. The photo stays near
-                its file size (240px) so it does not blur. */}
+            {/* tall card: photo, description and name, centred so the height is shared evenly. The photo is kept
+                small because the only original is 248x194. */}
             <article className="flex flex-col items-center justify-center rounded-3xl bg-white px-6 py-10 text-center md:px-10">
-              <Image src={lead.photo} alt={lead.name} width={240} height={240} sizes="208px" className="size-52 rounded-full object-cover ring-8 ring-mist" />
+              <Image src={lead.photo} alt={lead.name} width={480} height={480} unoptimized className="size-40 rounded-full object-cover ring-8 ring-mist" />
               <p className="mt-10 max-w-[22rem] text-balance text-[1.625rem] font-semibold leading-[1.35] tracking-[-0.02em]">{lead.text}</p>
               <div className="mt-8 w-full max-w-[22rem] border-t border-line pt-6 leading-6">
                 <p className="text-[1.25rem] font-semibold">{lead.name}</p>

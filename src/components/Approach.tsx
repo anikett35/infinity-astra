@@ -5,7 +5,9 @@
  * a light panel with 100px padding; on the left the heading, text and button (sticky); on the right
  * an accordion. The open step is a white card: title, text, "Learn more", a large faint number at the
  * bottom and a glass picture that runs off the card's right and bottom edges. Closed steps are pill
- * shaped light cards with a white chevron circle. The steps open one by one as the page scrolls.
+ * shaped light cards with a white chevron circle.
+ * On desktop the panel stays pinned on the screen while the page scrolls, and the steps open one by one inside
+ * it, so nothing jumps. The open card is shorter on low windows. Phones and very low windows use clicks only.
  * Steps from https://www.infinityarthvishva.com/page/about. The left text and "Get started" are the theme's wording.
  */
 import Image from "next/image";
@@ -16,27 +18,30 @@ import Icon from "./Icon";
 import { Reveal } from "./motion";
 
 const art = ["/theme-test/approach-open.jpg", "/theme-test/approach-3.jpg", "/theme-test/approach-2.jpg"];
+/* the same condition as the `pin:` variant in globals.css */
+const PINNED = "(min-width: 64rem) and (min-height: 35rem)";
 const shadow = "shadow-[0_1px_1px_rgba(5,17,45,0.06),0_4px_12px_rgba(154,196,255,0.06)]";
 
 export default function Approach() {
   const [open, setOpen] = useState(0);
-  const list = useRef<HTMLUListElement>(null);
+  const track = useRef<HTMLDivElement>(null);
   const reached = useRef(0);
-  const { scrollYProgress } = useScroll({ target: list, offset: ["start 0.6", "end 0.35"] });
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
 
   /* open the next step only when the scroll crosses into it, so a click stays until then */
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     const step = Math.max(0, Math.min(about.steps.length - 1, Math.floor(p * about.steps.length)));
-    if (step === reached.current) return;
+    if (step === reached.current || !matchMedia(PINNED).matches) return;
     reached.current = step;
     setOpen(step);
   });
 
   return (
     <section className="px-3 md:px-7">
-      <div className="mx-auto max-w-[72.5rem] rounded-[2rem] bg-mist py-16 md:py-[6.25rem]">
+      <div ref={track} className="pin:h-[250svh]">
+        <div className="mx-auto max-w-[72.5rem] rounded-[2rem] bg-mist py-16 pin:sticky pin:top-3 pin:flex pin:h-[calc(100svh-1.5rem)] pin:flex-col pin:justify-center pin:py-0 md:py-[6.25rem]">
         <div className="wrap grid gap-10 lg:grid-cols-[393fr_577fr] lg:gap-8">
-          <Reveal y={16} className="lg:sticky lg:top-24 lg:self-start">
+          <Reveal y={16} className="lg:self-start">
             <p className="text-[1rem] leading-6 text-muted">Our process</p>
             <h2 className="h2 mt-3">Our approach</h2>
             <p className="mt-3 max-w-[24rem] text-[1rem] leading-6 text-slate">
@@ -48,7 +53,7 @@ export default function Approach() {
           </Reveal>
 
           <Reveal y={10}>
-            <ul ref={list} className="space-y-4">
+            <ul className="space-y-4">
               {about.steps.map((step, i) => {
                 const on = open === i;
                 return (
@@ -64,7 +69,7 @@ export default function Approach() {
                       width={1332}
                       height={1200}
                       sizes="390px"
-                      className={`pointer-events-none absolute left-[38.6%] top-[2.25rem] hidden h-[23.9375rem] w-[24.1875rem] object-cover transition-opacity duration-500 sm:block ${
+                      className={`pointer-events-none absolute right-[-1.8rem] top-[2.25rem] hidden aspect-[387/383] h-[calc(100%-2.25rem)] max-h-[23.9375rem] w-auto object-cover [@media(max-height:44rem)]:top-[3.75rem] [@media(max-height:44rem)]:h-[calc(100%-3.75rem)] transition-opacity duration-500 sm:block ${
                         on ? "opacity-100" : "opacity-0"
                       }`}
                     />
@@ -95,7 +100,7 @@ export default function Approach() {
                     >
                       <div className="overflow-hidden">
                         {/* the open card is 411px: 63px header, then this */}
-                        <div className="relative flex min-h-[21.75rem] flex-col px-6 pb-[1.5625rem] md:px-8">
+                        <div className="relative flex min-h-[21.75rem] flex-col px-6 pb-[1.5625rem] pin:min-h-[clamp(13rem,100svh-24rem,21.75rem)] md:px-8">
                           <p className="relative z-10 max-w-[18.875rem] text-[1rem] leading-6 text-slate">{step.text}</p>
                           <a
                             href={about.visionLink}
@@ -118,6 +123,7 @@ export default function Approach() {
               })}
             </ul>
           </Reveal>
+        </div>
         </div>
       </div>
     </section>

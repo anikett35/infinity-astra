@@ -2,10 +2,11 @@
  * InvestFlow "Investment highlights" cards (centred heading, white cards with a round picture, name,
  * text and a pill at the bottom), arranged as a family tree: the group company on top, a connector,
  * then its four companies. Names and registration details from https://www.infinityarthvishva.com/.
- * Hover as the theme: the card shrinks a little, its border goes and a soft light picture fades in.
+ * The companies appear one by one (CompanyTree). Hover as the theme: the card shrinks a little, its border goes and a soft light picture fades in.
  */
 import Image from "next/image";
 import { companies, groupCompany } from "@/lib/content";
+import CompanyTree from "./CompanyTree";
 import { Reveal } from "./motion";
 
 /* advisory, mutual fund, finance, wealth */
@@ -55,20 +56,10 @@ export default function Companies() {
         </article>
       </Reveal>
 
-      {/* connector: down from the group, across, and down to each company */}
-      <div aria-hidden className="relative mx-auto hidden h-12 max-w-[calc(100%-25%)] lg:block">
-        <span className="absolute left-1/2 top-0 h-6 w-px bg-[#c9d6fb]" />
-        <span className="absolute inset-x-0 top-6 h-px bg-[#c9d6fb]" />
-        {[0, 1, 2, 3].map((k) => (
-          <span key={k} className="absolute top-6 h-6 w-px bg-[#c9d6fb]" style={{ left: `${(k * 100) / 3}%` }} />
-        ))}
-      </div>
-      <div aria-hidden className="mx-auto h-8 w-px bg-[#c9d6fb] lg:hidden" />
-
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {companies.map((c, i) => (
-          <li key={c.name}>
-            <Reveal delay={i * 0.08} y={48} className="h-full">
+      <CompanyTree
+        cards={companies.map((c, i) => ({
+          key: c.name,
+          card: (
               <article className="card group relative flex h-full flex-col overflow-hidden rounded-[2rem] px-6 py-10 transition duration-500 hover:scale-[0.96] hover:border-transparent">
                 <div aria-hidden className="absolute inset-0 scale-[1.4] bg-[url('/theme-test/highlight-bg.jpg')] bg-cover bg-center opacity-0 transition duration-500 group-hover:scale-100 group-hover:opacity-100" />
                 <Image src={`/theme-test/${art[i]}`} alt="" width={498} height={498} sizes="64px" className="relative size-16 object-contain" />
@@ -80,10 +71,9 @@ export default function Companies() {
                   <span className={`${pill} bg-mist text-blue transition-colors duration-500 group-hover:bg-white`}>{title(c.tag)}</span>
                 </div>
               </article>
-            </Reveal>
-          </li>
-        ))}
-      </ul>
+          ),
+        }))}
+      />
     </section>
   );
 }

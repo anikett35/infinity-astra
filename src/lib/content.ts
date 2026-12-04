@@ -208,7 +208,7 @@ export const board = {
   link: page("about"),
   members: [
     {
-      photo: "/img/team/mantri.webp",
+      photo: "/img/team/mantri-lead.webp",
       name: "Mr. Suhas Mantri",
       role: "Advisory Board Member - Infinity Arthvishva Group",
       text: "A renowned real estate developer, business leader, and philanthropist with a legacy of excellence.",
